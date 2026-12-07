@@ -681,6 +681,29 @@ export default function App() {
     }
   };
 
+  const handleResendWelcomeEmail = async (member: Member) => {
+    const editedEmail = window.prompt('Confirm or edit member email to send welcome email & one-time password:', member.email === 'N/A' ? '' : member.email);
+    if (editedEmail === null) return;
+    const trimmedEmail = editedEmail.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      showNotification('Please enter a valid email address.', 'error');
+      return;
+    }
+    try {
+      const res = await api.post<{ email: string }>(`/Members/${member.id}/resend-welcome`, { email: trimmedEmail });
+      if (res.success) {
+        const finalEmail = res.data?.email || trimmedEmail;
+        setMembers(prev => prev.map(m => m.id === member.id ? { ...m, email: finalEmail } : m));
+        setUsers(prev => prev.map(u => u.id === member.id ? { ...u, email: finalEmail, mustChangePassword: true } : u));
+        showNotification(`Welcome email & one-time password sent to ${finalEmail}.`, 'success');
+      } else {
+        showNotification(res.message || 'Failed to resend welcome email.', 'error');
+      }
+    } catch {
+      showNotification('Failed to resend welcome email.', 'error');
+    }
+  };
+
   // Members Inner Tab & Department Leadership State
   const [membersInnerTab, setMembersInnerTab] = useState<'members-list' | 'dept-leadership'>('members-list');
   const [deptAssignModalMember, setDeptAssignModalMember] = useState<Member | null>(null);
@@ -6255,6 +6278,13 @@ export default function App() {
                                         title="Assign Department / Role"
                                       >
                                         <Sliders className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        onClick={() => handleResendWelcomeEmail(member)}
+                                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                                        title="Edit Email & Resend Welcome"
+                                      >
+                                        <Mail className="w-4 h-4" />
                                       </button>
                                       <button
                                         onClick={() => handleDeleteMember(member.id)}
