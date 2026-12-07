@@ -681,26 +681,39 @@ export default function App() {
     }
   };
 
-  const handleResendWelcomeEmail = async (member: Member) => {
-    const editedEmail = window.prompt('Confirm or edit member email to send welcome email & one-time password:', member.email === 'N/A' ? '' : member.email);
-    if (editedEmail === null) return;
-    const trimmedEmail = editedEmail.trim();
+  const [resendModalMember, setResendModalMember] = useState<Member | null>(null);
+  const [resendModalEmail, setResendModalEmail] = useState('');
+  const [isResendingWelcome, setIsResendingWelcome] = useState(false);
+
+  const handleOpenResendModal = (member: Member) => {
+    setResendModalMember(member);
+    setResendModalEmail(member.email === 'N/A' ? '' : member.email);
+  };
+
+  const handleConfirmResendWelcome = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resendModalMember) return;
+    const trimmedEmail = resendModalEmail.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
       showNotification('Please enter a valid email address.', 'error');
       return;
     }
+    setIsResendingWelcome(true);
     try {
-      const res = await api.post<{ email: string }>(`/Members/${member.id}/resend-welcome`, { email: trimmedEmail });
+      const res = await api.post<{ email: string }>(`/Members/${resendModalMember.id}/resend-welcome`, { email: trimmedEmail });
       if (res.success) {
         const finalEmail = res.data?.email || trimmedEmail;
-        setMembers(prev => prev.map(m => m.id === member.id ? { ...m, email: finalEmail } : m));
-        setUsers(prev => prev.map(u => u.id === member.id ? { ...u, email: finalEmail, mustChangePassword: true } : u));
+        setMembers(prev => prev.map(m => m.id === resendModalMember.id ? { ...m, email: finalEmail } : m));
+        setUsers(prev => prev.map(u => u.id === resendModalMember.id ? { ...u, email: finalEmail, mustChangePassword: true } : u));
         showNotification(`Welcome email & one-time password sent to ${finalEmail}.`, 'success');
+        setResendModalMember(null);
       } else {
         showNotification(res.message || 'Failed to resend welcome email.', 'error');
       }
     } catch {
       showNotification('Failed to resend welcome email.', 'error');
+    } finally {
+      setIsResendingWelcome(false);
     }
   };
 
@@ -3568,6 +3581,65 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-slate-100 flex font-sans select-none">
+      {resendModalMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div className="bg-gradient-to-r from-slate-900 to-rccg-navy px-6 py-4 flex items-center justify-between text-white">
+              <div className="flex items-center space-x-2.5">
+                <Mail className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-sm font-bold tracking-wide">Edit Email & Resend Welcome</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResendModalMember(null)}
+                className="text-slate-300 hover:text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmResendWelcome} className="p-6 space-y-4">
+              <div>
+                <p className="text-xs text-slate-500 mb-1">Member</p>
+                <p className="text-sm font-bold text-slate-900">{resendModalMember.fullName}</p>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={resendModalEmail}
+                  onChange={(e) => setResendModalEmail(e.target.value)}
+                  placeholder="member@example.com"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-rccg-blue focus:border-transparent"
+                  autoFocus
+                />
+                <p className="text-[11px] text-slate-500 mt-1.5">
+                  A fresh one-time password will be generated and sent to this email.
+                </p>
+              </div>
+              <div className="flex items-center justify-end space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setResendModalMember(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isResendingWelcome}
+                  className="px-5 py-2 rounded-xl bg-rccg-blue hover:bg-rccg-navy text-white text-xs font-bold shadow-md transition disabled:opacity-50"
+                >
+                  {isResendingWelcome ? 'Sending...' : 'Send Welcome Email'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* MOBILE SIDEBAR OVERLAY */}
       {mobileSidebarOpen && (
         <div
@@ -6280,7 +6352,7 @@ export default function App() {
                                         <Sliders className="w-4 h-4" />
                                       </button>
                                       <button
-                                        onClick={() => handleResendWelcomeEmail(member)}
+                                        onClick={() => handleOpenResendModal(member)}
                                         className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
                                         title="Edit Email & Resend Welcome"
                                       >
