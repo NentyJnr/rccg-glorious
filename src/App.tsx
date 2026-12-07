@@ -2868,7 +2868,7 @@ export default function App() {
 
             {/* Centralized & Bigger Logo */}
             <div className="mb-3">
-              <img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-24 h-24 object-contain mx-auto drop-shadow-xl" />
+              <div className="bg-white rounded-2xl p-2 inline-block shadow-lg mx-auto"><img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-20 h-20 object-contain mx-auto" /></div>
             </div>
 
             <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-2.5 block">
@@ -3069,7 +3069,7 @@ export default function App() {
 
             {/* Centralized & Bigger Logo */}
             <div className="mb-3">
-              <img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-24 h-24 object-contain mx-auto drop-shadow-xl" />
+              <div className="bg-white rounded-2xl p-2 inline-block shadow-lg mx-auto"><img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-20 h-20 object-contain mx-auto" /></div>
             </div>
 
             <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-2.5 block">
@@ -3259,7 +3259,7 @@ export default function App() {
 
             {/* Centralized & Bigger Logo (No white background patch) */}
             <div className="mb-3">
-              <img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-24 h-24 object-contain mx-auto drop-shadow-xl" />
+              <div className="bg-white rounded-2xl p-2 inline-block shadow-lg mx-auto"><img src={org.logoUrl || '/glorious_church_logo.png'} onError={(e) => { e.currentTarget.src = '/glorious_church_logo.png'; }} alt="RCCG Logo" className="w-20 h-20 object-contain mx-auto" /></div>
             </div>
 
             <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-2.5 block">
