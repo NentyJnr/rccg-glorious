@@ -6482,39 +6482,6 @@ export default function App() {
                 {/* SUB-TAB 2: MEMBER REGISTRATION */}
                 {membershipSubTab === 'registration' && (
                   <div className="space-y-6">
-                    {/* SHAREABLE REGISTRATION LINK BOX */}
-                    <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white p-6 rounded-2xl shadow-md border border-emerald-700/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                      <div>
-                        <div className="flex items-center space-x-2 text-emerald-400">
-                          <Share2 className="w-5 h-5" />
-                          <h3 className="text-sm font-extrabold uppercase tracking-wider">Shareable Online Member Registration Form</h3>
-                        </div>
-                        <p className="text-xs text-slate-300 mt-1">
-                          Send this link to new converts, first-timers, or church members to fill out their profile online.
-                        </p>
-                        <div className="mt-3 bg-slate-950/70 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-mono text-emerald-300 flex items-center justify-between gap-2 max-w-xl">
-                          <span className="truncate">https://rccggloriouschurch.vercel.app/portal?register=member</span>
-                          <button
-                            onClick={() => {
-                              navigator.clipboard.writeText('https://rccggloriouschurch.vercel.app/portal?register=member');
-                              showNotification('Member registration link copied to clipboard!', 'success');
-                            }}
-                            className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg text-[11px] transition flex items-center gap-1 flex-shrink-0 cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Copy Link</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => setShowPublicMemberForm(true)}
-                        className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs rounded-xl shadow transition flex items-center space-x-2 cursor-pointer flex-shrink-0"
-                      >
-                        <ExternalLink className="w-4 h-4 text-emerald-600" />
-                        <span>Open Registration Form Preview</span>
-                      </button>
-                    </div>
                   </div>
                 )}
 
