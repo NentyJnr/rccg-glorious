@@ -6272,15 +6272,6 @@ export default function App() {
                   </button>
 
                   <button
-                    onClick={() => setMembershipSubTab('registration')}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 whitespace-nowrap cursor-pointer ${membershipSubTab === 'registration' ? 'bg-emerald-600 text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                      }`}
-                  >
-                    <UserPlus className="w-4 h-4" />
-                    <span>Member Registration</span>
-                  </button>
-
-                  <button
                     onClick={() => setMembershipSubTab('birthdays')}
                     className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 whitespace-nowrap cursor-pointer ${membershipSubTab === 'birthdays' ? 'bg-emerald-600 text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                       }`}
