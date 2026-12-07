@@ -1,0 +1,26 @@
+{
+  "short_name": "Glorious Church",
+  "name": "RCCG Glorious Church Parish",
+  "description": "Welcome to RCCG Glorious Church Parish",
+  "icons": [
+    {
+      "src": "/glorious_church_logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/rccg_official_logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#002244",
+  "theme_color": "#003366",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "categories": ["productivity", "utilities"]
+}
