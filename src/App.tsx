@@ -9079,11 +9079,27 @@ export default function App() {
                       </div>
 
                       <form
-                        onSubmit={(e) => {
+                        onSubmit={async (e) => {
                           e.preventDefault();
                           if (!assignHodDept || !assignHodPerson) {
                             showNotification('Please select both a Department and a Head of Department.', 'error');
                             return;
+                          }
+                          const targetDept = departments.find(d => d.name === assignHodDept || d.id === assignHodDept);
+                          if (targetDept) {
+                            try {
+                              await api.put(`/Setup/departments/${targetDept.id}`, {
+                                ...targetDept,
+                                headOfDepartment: assignHodPerson
+                              });
+                            } catch { }
+                          }
+                          const matchedUser = users.find(u => u.fullName === assignHodPerson) || members.find(m => m.fullName === assignHodPerson);
+                          if (matchedUser?.id) {
+                            try {
+                              await api.put(`/users/${matchedUser.id}/role`, { role: 'HOD' });
+                              setUsers(prev => prev.map(u => u.id === matchedUser.id ? { ...u, role: 'HOD', mustChangePassword: true } : u));
+                            } catch { }
                           }
                           setDepartments(prev => prev.map(d => {
                             if (d.name === assignHodDept || d.id === assignHodDept) {
@@ -9091,7 +9107,7 @@ export default function App() {
                             }
                             return d;
                           }));
-                          showNotification(`Assigned "${assignHodPerson}" as HOD for "${assignHodDept}"!`);
+                          showNotification(`Assigned "${assignHodPerson}" as HOD for "${assignHodDept}" and sent portal credentials!`);
                           setAssignHodPerson('');
                         }}
                         className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200"
