@@ -686,8 +686,10 @@ export default function App() {
   const [resendModalEmail, setResendModalEmail] = useState('');
   const [isResendingWelcome, setIsResendingWelcome] = useState(false);
 
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
   const [newPasswordInput, setNewPasswordInput] = useState('');
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -706,9 +708,13 @@ export default function App() {
     }
     setIsChangingPassword(true);
     try {
-      const res = await api.post('/Auth/change-password', { newPassword: newPasswordInput });
+      const res = await api.post('/Auth/change-password', {
+        currentPassword: currentPasswordInput,
+        newPassword: newPasswordInput
+      });
       if (res.success && currentUser) {
         setCurrentUser({ ...currentUser, mustChangePassword: false });
+        setCurrentPasswordInput('');
         setNewPasswordInput('');
         setConfirmPasswordInput('');
         showNotification('Password updated successfully! Welcome to the portal.', 'success');
@@ -3649,6 +3655,28 @@ export default function App() {
                   {changePasswordError}
                 </div>
               )}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Current / Temporary Password</label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    required
+                    value={currentPasswordInput}
+                    onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                    placeholder="Enter your temporary password"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-rccg-blue"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
+                    aria-label="Toggle current password visibility"
+                  >
+                    {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">New Password</label>
                 <div className="relative">
