@@ -578,6 +578,7 @@ export default function App() {
   // Single Member Form State
   const [regSurname, setRegSurname] = useState('');
   const [regFirstname, setRegFirstname] = useState('');
+  const [regOtherName, setRegOtherName] = useState('');
   const [regWhatsapp, setRegWhatsapp] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regAddress, setRegAddress] = useState('');
@@ -3291,6 +3292,7 @@ export default function App() {
                     setPublicFormSuccess(false);
                     setRegSurname('');
                     setRegFirstname('');
+                    setRegOtherName('');
                     setRegWhatsapp('');
                     setRegEmail('');
                     setRegAddress('');
@@ -3348,6 +3350,7 @@ export default function App() {
                     phone: regWhatsapp,
                     surname: regSurname,
                     firstname: regFirstname,
+                    otherName: regOtherName || null,
                     homeAddress: regAddress || 'N/A',
                     dobDay: regDobDay,
                     dobMonth: regDobMonth,
@@ -3426,6 +3429,17 @@ export default function App() {
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Other Name (Optional)</label>
+                <input
+                  type="text"
+                  value={regOtherName}
+                  onChange={(e) => setRegOtherName(e.target.value)}
+                  placeholder="e.g. Chukwudi"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
