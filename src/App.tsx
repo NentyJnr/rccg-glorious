@@ -40,6 +40,7 @@ import {
   Download,
   FileSpreadsheet,
   Eye,
+  EyeOff,
   Paperclip,
   Check,
   Search,
