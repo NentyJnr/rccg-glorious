@@ -114,7 +114,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, availableU
       if (result.success && result.data) {
         const token = result.data.token || '';
         const apiUser: User = {
-          id: result.data.userId || 'u-api',
+          id: result.data.userId || result.data.id || 'u-api',
           fullName: result.data.fullName || email.split('@')[0],
           email: result.data.email || email,
           phone: result.data.phone || '+2348000000000',
