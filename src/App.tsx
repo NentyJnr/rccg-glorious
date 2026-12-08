@@ -4067,124 +4067,262 @@ export default function App() {
           <div className="max-w-7xl mx-auto">
             {/* DASHBOARD TAB */}
             {activeTab === 'dashboard' && (
-              <div className="space-y-8">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div>
-                    <h2 className="text-2xl font-bold text-slate-900">Parish Analytics Overview</h2>
-                    <p className="text-slate-500 text-sm mt-1">Real-time attendance, financial metrics, and souls won across parish services.</p>
-                  </div>
-                  {(currentUser?.role === 'SuperAdmin' ||
-                    currentUser?.role === 'Pastor' ||
-                    currentUser?.role === 'SystemAdmin' ||
-                    currentUser?.role === 'Admin' ||
-                    currentUser?.role === 'ServiceCoordinator' ||
-                    (currentUser?.role === 'HOD' && getHodDepartment(currentUser) === 'Ushering & Protocol')) && (
-                      <button
-                        onClick={() => setActiveTab('service-report')}
-                        className="bg-rccg-blue hover:bg-rccg-navy text-white font-semibold px-5 py-2.5 rounded-xl shadow-md flex items-center space-x-2 transition cursor-pointer"
-                      >
-                        <PlusCircle className="w-5 h-5" />
-                        <span>Submit Service Report</span>
-                      </button>
-                    )}
-                </div>
-
-                {/* Metric Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-2 h-full bg-rccg-blue"></div>
-                    <div className="flex justify-between items-center text-slate-500 mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider">Total Service Attendance</span>
-                      <Users className="w-5 h-5 text-rccg-blue" />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* LEFT / MAIN COLUMN */}
+                <div className="lg:col-span-8 space-y-6">
+                  {/* Welcome Banner */}
+                  <div className="bg-gradient-to-r from-rccg-navy via-slate-900 to-rccg-blue text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="space-y-2">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        {currentUser?.role}
+                      </span>
+                      <h2 className="text-2xl font-bold tracking-tight">
+                        Welcome back, {currentUser?.fullName}!
+                      </h2>
+                      <p className="text-slate-300 text-xs sm:text-sm">
+                        Real-time parish attendance, offerings, membership, and upcoming events.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                        {(currentUser?.role === 'SuperAdmin' ||
+                          currentUser?.role === 'Pastor' ||
+                          currentUser?.role === 'SystemAdmin' ||
+                          currentUser?.role === 'Admin' ||
+                          currentUser?.role === 'ServiceCoordinator' ||
+                          (currentUser?.role === 'HOD' && getHodDepartment(currentUser) === 'Ushering & Protocol')) && (
+                          <button
+                            onClick={() => setActiveTab('service-report')}
+                            className="bg-white text-rccg-navy hover:bg-slate-100 font-bold text-xs px-4 py-2 rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer"
+                          >
+                            <PlusCircle className="w-4 h-4 text-rccg-blue" />
+                            <span>Submit Service Report</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setActiveTab('membership')}
+                          className="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs px-4 py-2 rounded-xl transition cursor-pointer"
+                        >
+                          View Members
+                        </button>
+                      </div>
                     </div>
-                    <div className="text-3xl font-extrabold text-slate-900">
-                      {reports.reduce((sum, r) => sum + r.totalAttendance, 0).toLocaleString()}
+                    <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white/10 border border-white/20 items-center justify-center text-2xl font-extrabold text-white flex-shrink-0">
+                      {currentUser?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <div className="text-xs text-emerald-600 font-semibold mt-2 flex items-center space-x-1">
-                      <span>Across {reports.length} recorded services</span>
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-2 h-full bg-rccg-green"></div>
-                    <div className="flex justify-between items-center text-slate-500 mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider">Total Offerings ({org.baseCurrency})</span>
-                      <DollarSign className="w-5 h-5 text-rccg-green" />
-                    </div>
-                    <div className="text-3xl font-extrabold text-slate-900">
-                      {org.baseCurrency} {reports.reduce((sum, r) => sum + r.totalOffering, 0).toLocaleString()}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-2">Combined Sunday & Midweek summary</div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-2 h-full bg-rccg-red"></div>
-                    <div className="flex justify-between items-center text-slate-500 mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider">First Timers Registered</span>
-                      <Sparkles className="w-5 h-5 text-rccg-red" />
+                  {/* 4 Compact KPI Stat Cards */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                        <Users className="w-5 h-5 text-rccg-blue" />
+                      </div>
+                      <div>
+                        <div className="text-xl font-extrabold text-slate-900">
+                          {reports.reduce((sum, r) => sum + r.totalAttendance, 0).toLocaleString()}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">Attendance</div>
+                      </div>
                     </div>
-                    <div className="text-3xl font-extrabold text-slate-900">
-                      {reports.reduce((sum, r) => sum + r.firstTimersCount, 0)}
+
+                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                        <DollarSign className="w-5 h-5 text-rccg-green" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-lg font-extrabold text-slate-900 truncate">
+                          {org.baseCurrency} {reports.reduce((sum, r) => sum + r.totalOffering, 0).toLocaleString()}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">Offerings</div>
+                      </div>
                     </div>
-                    <div className="text-xs text-rccg-red font-semibold mt-2">Ushering follow-up active</div>
+
+                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+                        <Sparkles className="w-5 h-5 text-amber-600" />
+                      </div>
+                      <div>
+                        <div className="text-xl font-extrabold text-slate-900">
+                          {reports.reduce((sum, r) => sum + r.firstTimersCount, 0)}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">First Timers</div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center flex-shrink-0">
+                        <HeartHandshake className="w-5 h-5 text-rccg-red" />
+                      </div>
+                      <div>
+                        <div className="text-xl font-extrabold text-slate-900">
+                          {reports.reduce((sum, r) => sum + r.newConvertsCount, 0)}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500">Souls Won</div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-2 h-full bg-emerald-600"></div>
-                    <div className="flex justify-between items-center text-slate-500 mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider">Souls Won (New Converts)</span>
-                      <HeartHandshake className="w-5 h-5 text-emerald-600" />
+                  {/* Department & Membership Overview Card */}
+                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div className="flex items-center justify-between mb-5">
+                      <div>
+                        <h3 className="text-base font-bold text-slate-900">Parish Departments &amp; Workforce</h3>
+                        <p className="text-xs text-slate-500">Active member distribution across departments</p>
+                      </div>
+                      <span className="text-xs font-bold text-rccg-blue bg-blue-50 px-3 py-1 rounded-full">
+                        {members.length} Members
+                      </span>
                     </div>
-                    <div className="text-3xl font-extrabold text-slate-900">
-                      {reports.reduce((sum, r) => sum + r.newConvertsCount, 0)}
-                    </div>
-                    <div className="text-xs text-emerald-600 font-semibold mt-2">Glory be to God!</div>
-                  </div>
-                </div>
 
-                {/* Recent Service Reports Table */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                  <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-                    <h3 className="text-lg font-bold text-slate-900">Recent Service Submissions</h3>
-                    <span className="text-xs text-slate-500">Showing {reports.length} records</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                      <div className="sm:col-span-4 flex items-center justify-center">
+                        <div className="w-32 h-32 rounded-full border-[10px] border-rccg-blue/20 flex flex-col items-center justify-center bg-slate-50 relative">
+                          <span className="text-2xl font-extrabold text-slate-900">{members.length}</span>
+                          <span className="text-[11px] font-semibold text-slate-500">Total Members</span>
+                        </div>
+                      </div>
+
+                      <div className="sm:col-span-8 space-y-3">
+                        {departments.length === 0 ? (
+                          <p className="text-xs text-slate-400 italic">No departments configured yet.</p>
+                        ) : (
+                          departments.slice(0, 5).map((dept, idx) => {
+                            const count = members.filter(m => m.assignedDepartment === dept.name).length;
+                            const pct = members.length > 0 ? Math.round((count / members.length) * 100) : 0;
+                            const barColors = ['bg-rccg-blue', 'bg-emerald-500', 'bg-amber-500', 'bg-indigo-500', 'bg-rose-500'];
+                            return (
+                              <div key={dept.id} className="space-y-1">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-semibold text-slate-700 truncate">{dept.name}</span>
+                                  <span className="font-bold text-slate-900">{count}</span>
+                                </div>
+                                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${barColors[idx % barColors.length]}`}
+                                    style={{ width: `${Math.max(pct, count > 0 ? 8 : 0)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-slate-600">
-                      <thead className="bg-slate-50 text-slate-700 uppercase text-xs font-bold tracking-wider">
-                        <tr>
-                          <th className="py-3.5 px-6">Service & Category</th>
-                          <th className="py-3.5 px-6">Date</th>
-                          <th className="py-3.5 px-6">Preacher / Minister</th>
-                          <th className="py-3.5 px-6">Attendance (M/W/C)</th>
-                          <th className="py-3.5 px-6">Total Headcount</th>
-                          <th className="py-3.5 px-6">Total Offering</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {reports.map((r) => (
-                          <tr key={r.id} className="hover:bg-slate-50/80 transition">
-                            <td className="py-4 px-6 font-semibold text-slate-900">
-                              <div>{r.serviceTypeName}</div>
-                              <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 ${r.category === 'Sunday' ? 'bg-blue-100 text-rccg-blue' : 'bg-emerald-100 text-rccg-green'
-                                }`}>
-                                {r.category} Service
-                              </span>
-                            </td>
-                            <td className="py-4 px-6">{r.serviceDate}</td>
-                            <td className="py-4 px-6 font-medium text-slate-700">
-                              {r.preacherName ? r.preacherName : <span className="text-slate-400 italic">Embedded Breakdown</span>}
-                            </td>
-                            <td className="py-4 px-6 text-xs text-slate-500">
-                              {r.menCount} Men / {r.womenCount} Women / {r.childrenCount} Children
-                            </td>
-                            <td className="py-4 px-6 font-bold text-slate-900">{r.totalAttendance}</td>
-                            <td className="py-4 px-6 font-extrabold text-rccg-green">
-                              {org.baseCurrency} {r.totalOffering.toLocaleString()}
-                            </td>
+
+                  {/* Recent Service Reports Table */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="p-5 border-b border-slate-100 flex justify-between items-center">
+                      <h3 className="text-base font-bold text-slate-900">Recent Service Submissions</h3>
+                      <span className="text-xs text-slate-500">Showing {reports.length} records</span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm text-slate-600">
+                        <thead className="bg-slate-50 text-slate-700 uppercase text-xs font-bold tracking-wider">
+                          <tr>
+                            <th className="py-3 px-5">Service &amp; Category</th>
+                            <th className="py-3 px-5">Date</th>
+                            <th className="py-3 px-5">Preacher / Minister</th>
+                            <th className="py-3 px-5">Total Headcount</th>
+                            <th className="py-3 px-5">Total Offering</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {reports.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="py-8 text-center text-xs text-slate-400">
+                                No service reports submitted yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            reports.slice(0, 5).map((r) => (
+                              <tr key={r.id} className="hover:bg-slate-50/80 transition">
+                                <td className="py-3.5 px-5 font-semibold text-slate-900">
+                                  <div>{r.serviceTypeName}</div>
+                                  <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 ${r.category === 'Sunday' ? 'bg-blue-100 text-rccg-blue' : 'bg-emerald-100 text-rccg-green'}`}>
+                                    {r.category} Service
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-5 text-xs">{r.serviceDate}</td>
+                                <td className="py-3.5 px-5 text-xs font-medium text-slate-700">
+                                  {r.preacherName ? r.preacherName : <span className="text-slate-400 italic">Embedded Breakdown</span>}
+                                </td>
+                                <td className="py-3.5 px-5 font-bold text-slate-900">{r.totalAttendance}</td>
+                                <td className="py-3.5 px-5 font-extrabold text-rccg-green">
+                                  {org.baseCurrency} {r.totalOffering.toLocaleString()}
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT ACTIVITY PANEL */}
+                <div className="lg:col-span-4 space-y-6">
+                  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                    <h3 className="text-lg font-bold text-slate-900">Parish Activity</h3>
+
+                    {/* Upcoming Events */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Upcoming Events</span>
+                        <button
+                          onClick={() => setActiveTab('events')}
+                          className="text-xs font-bold text-rccg-blue hover:underline cursor-pointer"
+                        >
+                          View all
+                        </button>
+                      </div>
+                      {events.length === 0 ? (
+                        <p className="text-xs text-slate-400 italic py-2">No upcoming events.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {events.slice(0, 3).map((ev) => (
+                            <div key={ev.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center space-x-3">
+                              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center flex-shrink-0">
+                                <Calendar className="w-4 h-4 text-rccg-blue" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-900 truncate">{ev.title}</p>
+                                <p className="text-[11px] text-slate-500 truncate">{ev.timeString || ev.venue}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Recent Members */}
+                    <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Members</span>
+                        <button
+                          onClick={() => setActiveTab('membership')}
+                          className="text-xs font-bold text-rccg-blue hover:underline cursor-pointer"
+                        >
+                          View all
+                        </button>
+                      </div>
+                      {members.length === 0 ? (
+                        <p className="text-xs text-slate-400 italic py-2">No members registered yet.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {members.slice(0, 4).map((m) => (
+                            <div key={m.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center space-x-3">
+                              <div className="w-9 h-9 rounded-full bg-rccg-navy text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                {m.fullName?.charAt(0)?.toUpperCase() || 'M'}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-900 truncate">{m.fullName}</p>
+                                <p className="text-[11px] text-slate-500 truncate">{m.assignedDepartment || m.role || 'Member'}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
