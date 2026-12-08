@@ -500,7 +500,7 @@ export default function App() {
   }, []);
 
   const [showDraftLogin, setShowDraftLogin] = useState(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'service-report' | 'events' | 'membership' | 'departments' | 'users' | 'fellowship' | 'setup'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'service-report' | 'events' | 'membership' | 'departments' | 'users' | 'fellowship' | 'setup' | 'duty-management' | 'reports'>('dashboard');
 
   // Organization Branding State
   const [org, setOrg] = useState<OrganizationSetting>({
@@ -3915,31 +3915,78 @@ export default function App() {
             {!isSidebarCollapsed && <span>Membership</span>}
           </button>
 
-          {/* DEPARTMENTS */}
-          <button
-            onClick={() => { setActiveTab('departments'); setDepartmentSubTab('departments-list'); setMobileSidebarOpen(false); }}
-            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'departments'
-                ? 'bg-indigo-500/20 text-white border border-indigo-400/40 shadow-inner'
-                : 'text-slate-200 hover:bg-white/10'
-              }`}
-            title="Departments"
-          >
-            <Building2 className="w-5 h-5 text-indigo-300 flex-shrink-0" />
-            {!isSidebarCollapsed && <span>Departments</span>}
-          </button>
+          {/* DUTY MANAGEMENT - HODs & ADMINS */}
+          {(currentUser?.role === 'SuperAdmin' ||
+            currentUser?.role === 'SystemAdmin' ||
+            currentUser?.role === 'Admin' ||
+            currentUser?.role === 'Pastor' ||
+            currentUser?.role === 'HOD') && (
+              <button
+                onClick={() => { setActiveTab('duty-management'); setMobileSidebarOpen(false); }}
+                className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'duty-management'
+                    ? 'bg-emerald-500/20 text-white border border-emerald-400/40 shadow-inner'
+                    : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                title="Duty Management"
+              >
+                <Calendar className="w-5 h-5 text-amber-300 flex-shrink-0" />
+                {!isSidebarCollapsed && <span>Duty Management</span>}
+              </button>
+            )}
 
-          {/* USER MANAGEMENT / SYSTEM ACCESS */}
-          <button
-            onClick={() => { setActiveTab('users'); setMobileSidebarOpen(false); }}
-            className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'users'
-                ? 'bg-sky-500/20 text-white border border-sky-400/40 shadow-inner'
-                : 'text-slate-200 hover:bg-white/10'
-              }`}
-            title={currentUser?.role === 'HOD' ? "Department Roles" : "User Management"}
-          >
-            <Users className="w-5 h-5 text-sky-300 flex-shrink-0" />
-            {!isSidebarCollapsed && <span>{currentUser?.role === 'HOD' ? "Department Roles" : "User Management"}</span>}
-          </button>
+          {/* REPORTS & REMITTANCE - USHERING HOD & ADMINS */}
+          {(currentUser?.role === 'SuperAdmin' ||
+            currentUser?.role === 'SystemAdmin' ||
+            currentUser?.role === 'Admin' ||
+            currentUser?.role === 'Pastor' ||
+            (currentUser?.role === 'HOD' && getHodDepartment(currentUser)?.toLowerCase().includes('ushering'))) && (
+              <button
+                onClick={() => { setActiveTab('reports'); setMobileSidebarOpen(false); }}
+                className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'reports'
+                    ? 'bg-emerald-500/20 text-white border border-emerald-400/40 shadow-inner'
+                    : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                title="Reports & Remittance"
+              >
+                <FileText className="w-5 h-5 text-cyan-300 flex-shrink-0" />
+                {!isSidebarCollapsed && <span>Reports</span>}
+              </button>
+            )}
+
+          {/* DEPARTMENTS - ADMIN / PASTOR ONLY (HIDDEN FOR HOD) */}
+          {(currentUser?.role === 'SuperAdmin' ||
+            currentUser?.role === 'SystemAdmin' ||
+            currentUser?.role === 'Admin' ||
+            currentUser?.role === 'Pastor') && (
+            <button
+              onClick={() => { setActiveTab('departments'); setDepartmentSubTab('departments-list'); setMobileSidebarOpen(false); }}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'departments'
+                  ? 'bg-indigo-500/20 text-white border border-indigo-400/40 shadow-inner'
+                  : 'text-slate-200 hover:bg-white/10'
+                }`}
+              title="Departments"
+            >
+              <Building2 className="w-5 h-5 text-indigo-300 flex-shrink-0" />
+              {!isSidebarCollapsed && <span>Departments</span>}
+            </button>
+          )}
+
+          {/* USER MANAGEMENT - ADMIN / SUPERADMIN ONLY */}
+          {(currentUser?.role === 'SuperAdmin' ||
+            currentUser?.role === 'SystemAdmin' ||
+            currentUser?.role === 'Admin') && (
+            <button
+              onClick={() => { setActiveTab('users'); setMobileSidebarOpen(false); }}
+              className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center px-0' : 'space-x-3 px-3.5'} py-3 rounded-xl text-xs font-bold transition ${activeTab === 'users'
+                  ? 'bg-sky-500/20 text-white border border-sky-400/40 shadow-inner'
+                  : 'text-slate-200 hover:bg-white/10'
+                }`}
+              title="User Management"
+            >
+              <Users className="w-5 h-5 text-sky-300 flex-shrink-0" />
+              {!isSidebarCollapsed && <span>User Management</span>}
+            </button>
+          )}
 
           {/* FELLOWSHIP & OUTREACH - ADMINS, PASTOR, HOD FELLOWSHIP, HOD OUTREACH ONLY */}
           {(currentUser?.role === 'SuperAdmin' ||
