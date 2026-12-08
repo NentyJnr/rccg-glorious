@@ -4125,7 +4125,9 @@ export default function App() {
                   <div className="bg-gradient-to-r from-rccg-navy via-slate-900 to-rccg-blue text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="space-y-2">
                       <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                        {currentUser?.role}
+                        {currentUser?.role === 'HOD' && getHodDepartment(currentUser)
+                          ? `HOD • ${getHodDepartment(currentUser)}`
+                          : currentUser?.role}
                       </span>
                       <h2 className="text-2xl font-bold tracking-tight">
                         Welcome back, {currentUser?.fullName}!
