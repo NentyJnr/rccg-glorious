@@ -718,8 +718,7 @@ export default function App() {
         const updatedUser = { ...currentUser, mustChangePassword: false };
         setCurrentUser(updatedUser);
         try {
-          const savedToken = currentUser.token || localStorage.getItem('rccg_cms_token') || '';
-          if (savedToken) setAuthSession(savedToken, updatedUser);
+          localStorage.setItem('rccg_cms_user', JSON.stringify(updatedUser));
         } catch { }
         setCurrentPasswordInput('');
         setNewPasswordInput('');
