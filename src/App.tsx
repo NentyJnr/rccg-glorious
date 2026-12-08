@@ -710,6 +710,7 @@ export default function App() {
     setIsChangingPassword(true);
     try {
       const res = await api.post('/Auth/change-password', {
+        email: currentUser?.email,
         currentPassword: currentPasswordInput,
         newPassword: newPasswordInput
       });
